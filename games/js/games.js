@@ -1925,7 +1925,8 @@ const Catan = {
 
         const status = document.createElement('div');
         status.className = 'comment';
-        status.textContent = '# copy this onto your board — robber starts on the desert, 6 and 8 never touch';
+        status.textContent = '# robber starts on the desert — 6 and 8 never touch' +
+            (this.strict ? ', no equal numbers touch' : '');
 
         const bar = document.createElement('div');
         bar.className = 'sudoku-bar';
