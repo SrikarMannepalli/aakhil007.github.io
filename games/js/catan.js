@@ -77,7 +77,7 @@ export const Catan = {
                 const i = (((Math.round(Math.atan2(ny, nx) * 180 / Math.PI / 60)) % 6) + 6) % 6;
                 const a = corner(h, i), b = corner(h, (i + 1) % 6);
                 const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
-                edges.push({ a, b, mx, my, angle: Math.atan2(my, mx) });
+                edges.push({ a, b, mx, my, angle: Math.atan2(my, mx), hex: idx, side: i });
             });
         });
         edges.sort((e1, e2) => e1.angle - e2.angle);
@@ -145,7 +145,7 @@ export const Catan = {
         const S = this.SIZE;
         const { hexes, edges } = this.layout();
         const b = this.board;
-        let svg = `<svg viewBox="-175 -165 350 330" role="img" aria-label="Catan board">`;
+        let svg = `<svg viewBox="-175 -165 350 330" role="img" aria-label="Catan board" aria-describedby="catan-desc">`;
         svg += `<rect x="-175" y="-165" width="350" height="330" rx="14" class="catan-sea"/>`;
 
         hexes.forEach((h, i) => {
@@ -190,6 +190,29 @@ export const Catan = {
         return svg + `</svg>`;
     },
 
+    // Text version of the board: hexes by row/position, harbors by the hex edge they sit on.
+    describe() {
+        const { hexes, edges } = this.layout();
+        const b = this.board;
+        const SIDES = ['east', 'south-east', 'south-west', 'west', 'north-west', 'north-east'];
+        const rowOf = (h) => h.r + 2;
+        const posOf = (i) => hexes.slice(0, i).filter((h) => h.r === hexes[i].r).length + 1;
+        const name = (i) => b.terrains[i] === 'desert' ? 'desert with the robber'
+            : `${this.INFO[b.terrains[i]].label} ${b.numbers[i]}`;
+        const rows = [];
+        for (let r = 0; r < 5; r++) {
+            const cells = hexes.map((h, i) => (rowOf(h) === r ? name(i) : null)).filter(Boolean);
+            rows.push(`Row ${r + 1} of 5${r === 0 ? ' (top)' : r === 4 ? ' (bottom)' : ''}, left to right: ${cells.join(', ')}.`);
+        }
+        const ports = this.PORT_SLOTS.map((slot, k) => {
+            const e = edges[slot];
+            const type = b.ports[k];
+            const what = type === 'any' ? '3:1 any resource' : `2:1 ${this.INFO[type].label}`;
+            return `Harbor ${k + 1}: ${what}, on the ${SIDES[e.side]} edge of row ${rowOf(hexes[e.hex]) + 1} hex ${posOf(e.hex)}.`;
+        });
+        return rows.join(' ') + ' Harbors, clockwise starting from the west: ' + ports.join(' ');
+    },
+
     render() {
         this.root.innerHTML = '';
         const h = document.createElement('div');
@@ -218,6 +241,11 @@ export const Catan = {
         const board = document.createElement('div');
         board.className = 'catan-board';
         board.innerHTML = this.boardSvg();
+        const desc = document.createElement('div');
+        desc.id = 'catan-desc';
+        desc.className = 'sr-only';
+        desc.textContent = this.describe();
+        board.appendChild(desc);
 
         this.root.append(h, status, bar, board, this.backToArcade());
     },
@@ -227,7 +255,12 @@ export const Catan = {
         const link = document.createElement('span');
         link.className = 'cd-link';
         link.textContent = '← back to games';
+        link.setAttribute('role', 'button');
+        link.tabIndex = 0;
         link.onclick = () => this.onExit();
+        link.onkeydown = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.onExit(); }
+        };
         wrap.appendChild(link);
         return wrap;
     }

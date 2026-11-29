@@ -102,7 +102,12 @@ export const Games = {
         catanTile.className = 'game-tile';
         catanTile.innerHTML = `<span class="icon">🏝️</span><span class="name">Catan</span>` +
             `<span class="meta">${catanStats.generated || 0} boards generated</span>`;
+        catanTile.setAttribute('role', 'button');
+        catanTile.tabIndex = 0;
         catanTile.onclick = () => this.launchCatan();
+        catanTile.onkeydown = (e) => {
+            if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); this.launchCatan(); }
+        };
 
         const soon = document.createElement('div');
         soon.className = 'game-tile soon';
