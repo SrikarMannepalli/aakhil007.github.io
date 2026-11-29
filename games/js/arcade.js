@@ -101,7 +101,7 @@ export const Games = {
         const catanTile = document.createElement('div');
         catanTile.className = 'game-tile';
         catanTile.innerHTML = `<span class="icon">🏝️</span><span class="name">Catan</span>` +
-            `<span class="meta">${catanStats.generated || 0} boards</span>`;
+            `<span class="meta">${catanStats.generated || 0} boards generated</span>`;
         catanTile.onclick = () => this.launchCatan();
 
         const soon = document.createElement('div');
